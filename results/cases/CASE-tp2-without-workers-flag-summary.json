@@ -1,0 +1,78 @@
+{
+ "case": "tp2-without-workers-flag",
+ "workload": "qwen3-30b-a3b-L3@1.2G",
+ "profile": "net:1ms:1500:64:256",
+ "limit_gib": 6.0,
+ "workers": 2,
+ "doctor_workers": 1,
+ "user_setting": {
+  "loader": "runai-streamer",
+  "opts": {}
+ },
+ "doctor_pick": {
+  "name": "runai-streamer",
+  "loader": "runai-streamer",
+  "opts": {},
+  "fix": [
+   "vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer",
+   "# Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.",
+   "# Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM."
+  ]
+ },
+ "loads": {
+  "user": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": false,
+   "runs": [
+    {
+     "ok": false,
+     "seconds": null,
+     "error": "OOM-killed (2 of 2 workers): ",
+     "peak_gib": 5.67
+    }
+   ],
+   "median_s": null
+  },
+  "doctor": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": false,
+   "runs": [
+    {
+     "ok": false,
+     "seconds": null,
+     "error": "OOM-killed (2 of 2 workers): ",
+     "peak_gib": 5.67
+    }
+   ],
+   "median_s": null
+  },
+  "vllm_default": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 16.124620008999955,
+     "error": "",
+     "peak_gib": 4.53
+    },
+    {
+     "ok": true,
+     "seconds": 16.309043490000022,
+     "error": "",
+     "peak_gib": 4.53
+    }
+   ],
+   "median_s": 16.21683174949999
+  }
+ },
+ "verdict": {
+  "user_ok": false,
+  "doctor_ok": false,
+  "speedup_vs_user": null,
+  "speedup_vs_vllm_default": null
+ }
+}

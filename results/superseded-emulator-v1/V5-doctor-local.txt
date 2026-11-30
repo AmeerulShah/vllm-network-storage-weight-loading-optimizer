@@ -1,0 +1,25 @@
+coldload doctor: /home/claude/cl-data/qwen3-30b-a3b-L3@1.2G
+
+Checkpoint: 3.5 GiB in 4 files, 1,179 tensors (median 3.0 MiB), dtypes {'BF16': 1179}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 5.8 GiB, file system ext2/ext3, THP madvise, free page reporting off, first-touch 7.01 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model-00003-of-00004.safetensors (1.12 GiB, 378 tensors)
+  safetensors                          2.63 GB/s (67% of storage), extra RAM 0.00x
+  safetensors-prefetch                 3.30 GB/s (84% of storage), extra RAM 0.22x
+  runai-streamer                       3.57 GB/s (91% of storage), extra RAM 1.00x
+  fastsafetensors                      1.75 GB/s (45% of storage), extra RAM 1.01x
+
+Recommendation:
+  - Use runai-streamer. It is 3.57 GB/s here; the exact settings are below.
+  - Expected weight-load time for the full 3.5 GiB checkpoint: about 1 s at 3.57 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - Storage is the bottleneck: the best loader reaches 91% of what this storage delivered (3.93 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.
+  - Slowest here: fastsafetensors (1.75 GB/s), 2.0x slower than runai-streamer.
+  - Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.
+
+Run this:
+  vllm serve /home/claude/cl-data/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer
+  # Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.
+  # Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM.
+
+Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it.

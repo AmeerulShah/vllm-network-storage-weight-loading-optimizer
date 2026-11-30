@@ -1,0 +1,72 @@
+{
+ "local|qwen3-0.6b": {
+  "gbps": 3.9766942626109123,
+  "threads": 1,
+  "block": 4194304,
+  "mode": "direct",
+  "bytes": 1192135120
+ },
+ "local|qwen3-30b-a3b-L2": {
+  "gbps": 3.8623592691802884,
+  "threads": 16,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 2492578784
+ },
+ "local|llama3.1-70b-L1": {
+  "gbps": 3.837814686620543,
+  "threads": 4,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1711309888
+ },
+ "local|llama3.2-1b": {
+  "gbps": 4.111091600023196,
+  "threads": 1,
+  "block": 4194304,
+  "mode": "direct",
+  "bytes": 2471645632
+ },
+ "local|deepseek-v3-fp8-L1E48": {
+  "gbps": 3.8787689396754264,
+  "threads": 16,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 2349390528
+ },
+ "local|sweep-64KiB": {
+  "gbps": 3.6726587680525733,
+  "threads": 4,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1075248072
+ },
+ "local|sweep-1MiB": {
+  "gbps": 3.3943917807456354,
+  "threads": 4,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1073837048
+ },
+ "local|sweep-4MiB": {
+  "gbps": 3.446178090498715,
+  "threads": 1,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1073765928
+ },
+ "local|sweep-16MiB": {
+  "gbps": 3.6365186314126148,
+  "threads": 4,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1073747896
+ },
+ "local|sweep-256MiB": {
+  "gbps": 3.5108773354930345,
+  "threads": 4,
+  "block": 16777216,
+  "mode": "buffered",
+  "bytes": 1073742264
+ }
+}

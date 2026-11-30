@@ -1,0 +1,39 @@
+{
+ "workload": "qwen3-30b-a3b-L3@1.2G",
+ "limit_gib": 3.0,
+ "profile": "objfuse",
+ "doctor_pick": "runai-streamer[memory_limit=805306368]",
+ "fastest_on_one_shard": "runai-streamer[memory_limit=805306368]",
+ "full_model_under_limit": [
+  {
+   "run": "runai-streamer[memory_limit=805306368]",
+   "loader": "runai-streamer",
+   "opts": {
+    "stream": true,
+    "memory_limit": 805306368
+   },
+   "ok": true,
+   "seconds": 8.201683519999733,
+   "error": "",
+   "peak_gib": 1.57
+  },
+  {
+   "run": "runai-streamer",
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": false,
+   "seconds": null,
+   "error": "OOM-killed: ",
+   "peak_gib": 3.0
+  },
+  {
+   "run": "safetensors",
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "seconds": 233.3538874459996,
+   "error": "",
+   "peak_gib": 3.0
+  }
+ ]
+}

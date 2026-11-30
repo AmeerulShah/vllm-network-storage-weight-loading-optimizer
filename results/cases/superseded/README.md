@@ -1,0 +1,1 @@
+Superseded: first run of this case with 2 repetitions; the first vLLM-default load took 122 s against 14.8 s for the second (unexplained, likely emulator warm-up after doctor), which made the median meaningless. Re-run with 3 repetitions in results/cases/.

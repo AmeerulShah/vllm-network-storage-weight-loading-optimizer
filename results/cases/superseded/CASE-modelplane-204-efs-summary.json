@@ -1,0 +1,88 @@
+{
+ "case": "modelplane-204-efs",
+ "workload": "qwen3-30b-a3b-L3@1.2G",
+ "profile": "net:1ms:1500:64:256",
+ "limit_gib": null,
+ "user_setting": {
+  "loader": "safetensors",
+  "opts": {}
+ },
+ "doctor_pick": {
+  "name": "runai-streamer",
+  "loader": "runai-streamer",
+  "opts": {},
+  "fix": [
+   "vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer",
+   "# Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.",
+   "# Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM."
+  ]
+ },
+ "loads": {
+  "user": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 122.43749447100004,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 14.824721657000055,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 68.63110806400005
+  },
+  "doctor": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 2.64090016800003,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 2.6037797870000077,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 2.622339977500019
+  },
+  "vllm_default": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 122.43749447100004,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 14.824721657000055,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 68.63110806400005
+  }
+ },
+ "verdict": {
+  "user_ok": true,
+  "doctor_ok": true,
+  "speedup_vs_user": 26.171704909684827,
+  "speedup_vs_vllm_default": 26.171704909684827
+ }
+}

@@ -1,0 +1,33 @@
+coldload doctor: /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G
+
+Checkpoint: 3.5 GiB in 4 files, 1,179 tensors (median 3.0 MiB), dtypes {'BF16': 1179}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 5.8 GiB, file system fuseblk, THP madvise, free page reporting off, first-touch 7.54 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model-00003-of-00004.safetensors (1.12 GiB, 378 tensors)
+  safetensors                          0.26 GB/s (19% of storage), extra RAM 0.00x
+  safetensors-prefetch                 1.06 GB/s (78% of storage), extra RAM 0.22x
+  runai-streamer                       1.39 GB/s (103% of storage), extra RAM 1.00x
+  fastsafetensors                      1.33 GB/s (98% of storage), extra RAM 1.01x
+
+Recommendation:
+  - Use runai-streamer. It is 1.39 GB/s here; the exact settings are below.
+  - Expected weight-load time for the full 3.5 GiB checkpoint: about 3 s at 1.39 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - Storage is the bottleneck: the best loader reaches 103% of what this storage delivered (1.35 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.
+  - Slowest here: safetensors (0.26 GB/s), 5.4x slower than runai-streamer.
+  - Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 1.4 GiB, runai-streamer 4.1 GiB, fastsafetensors 4.1 GiB (your container memory limit: 5.8 GiB).
+  - If your server starts several loading processes on this node (for example one per GPU with tensor parallelism), rerun with --workers N: this loader holds its memory in every process.
+  - Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.
+  - The checkpoint is on a FUSE mount (readahead 256 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight.
+
+Run this:
+  vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer
+  # Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.
+  # Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM.
+
+Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it.
+(doctor took 39 s)
+
+user {"loader": "safetensors", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 17.400423432000025, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 14.818014216000051, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 14.522480353999981, "error": "", "peak_gib": 0.0}], "median_s": 14.818014216000051}
+doctor {"loader": "runai-streamer", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 2.6332732529999703, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 2.5663739060000808, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 2.571414001999983, "error": "", "peak_gib": 0.0}], "median_s": 2.571414001999983}
+{"user_ok": true, "doctor_ok": true, "speedup_vs_user": 5.7625937342158675, "speedup_vs_vllm_default": 5.7625937342158675}

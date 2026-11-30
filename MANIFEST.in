@@ -1,0 +1,4 @@
+include LICENSE CITATION.cff README.md
+prune results
+prune netfs/vendor
+prune src/vllm_network_storage_weight_loading_optimizer/bin

@@ -1,0 +1,22 @@
+[fit] qwen3-30b-a3b-L3@1.2G safetensors limit 1.00 GiB (0.072x model + 768 MiB): OK 1.69s peak 1.00 GiB 
+[fit] qwen3-30b-a3b-L3@1.2G safetensors-prefetch limit 1.00 GiB (0.072x model + 768 MiB): OK 2.54s peak 1.00 GiB 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 1.00 GiB (0.072x model + 768 MiB): FAIL 0.00s peak 1.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 1.50 GiB (0.215x model + 768 MiB): FAIL 0.00s peak 1.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 2.00 GiB (0.359x model + 768 MiB): FAIL 0.00s peak 2.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 2.50 GiB (0.503x model + 768 MiB): FAIL 0.00s peak 2.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 3.00 GiB (0.646x model + 768 MiB): FAIL 0.00s peak 3.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 3.50 GiB (0.79x model + 768 MiB): FAIL 0.00s peak 3.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G runai-streamer limit 4.00 GiB (0.933x model + 768 MiB): OK 0.94s peak 4.00 GiB 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 1.00 GiB (0.072x model + 768 MiB): FAIL 0.00s peak 1.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 1.50 GiB (0.215x model + 768 MiB): FAIL 0.00s peak 1.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 2.00 GiB (0.359x model + 768 MiB): FAIL 0.00s peak 2.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 2.50 GiB (0.503x model + 768 MiB): FAIL 0.00s peak 2.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 3.00 GiB (0.646x model + 768 MiB): FAIL 0.00s peak 3.00 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 3.50 GiB (0.79x model + 768 MiB): FAIL 0.00s peak 3.50 GiB OOM-killed: 
+[fit] qwen3-30b-a3b-L3@1.2G fastsafetensors limit 4.00 GiB (0.933x model + 768 MiB): OK 1.40s peak 4.00 GiB 
+
+Smallest memory limit that loaded and verified (cold cache, page cache charged):
+  safetensors            1.00 GiB (0.072x model)
+  safetensors-prefetch   1.00 GiB (0.072x model)
+  runai-streamer         4.00 GiB (0.933x model)
+  fastsafetensors        4.00 GiB (0.933x model)

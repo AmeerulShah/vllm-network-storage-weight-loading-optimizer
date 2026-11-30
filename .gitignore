@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+wload-data/
+wload-mnt/
+netfs/vendor/**/testdata/
+src/vllm_network_storage_weight_loading_optimizer/bin/
+/bin/
+dist/

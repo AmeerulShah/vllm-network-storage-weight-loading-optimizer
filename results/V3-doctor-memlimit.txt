@@ -1,0 +1,22 @@
+coldload doctor: /home/claude/cl-data/qwen3-30b-a3b-L2
+
+Checkpoint: 2.3 GiB in 1 files, 786 tensors (median 3.0 MiB), dtypes {'BF16': 786}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 2.5 GiB, file system ext2/ext3, THP madvise, free page reporting on, first-touch 7.28 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model.safetensors (2.32 GiB, 786 tensors)
+  safetensors                          2.03 GB/s (53% of storage), extra RAM 0.00x
+  safetensors-prefetch                 1.56 GB/s (41% of storage), extra RAM 0.11x
+  runai-streamer                       failed: OOM-killed: 
+  fastsafetensors                      failed: OOM-killed: 
+  runai-streamer[no_register_buffers]  failed: OOM-killed: 
+
+Recommendation:
+  - Use safetensors: --load-format safetensors (vLLM's default).
+  - Expected weight-load time for the full 2.3 GiB checkpoint: about 1 s at 2.03 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - The loader is the bottleneck: the best one reaches 53% of the 3.81 GB/s this storage delivered.
+  - Slowest here: safetensors-prefetch (1.56 GB/s), 1.3x slower than safetensors.
+  - Memory: runai-streamer was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.
+  - Memory: fastsafetensors was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.
+  - Memory: runai-streamer[no_register_buffers] was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.
+  - This VM returns freed memory to its hypervisor (free page reporting), which makes loaders that copy into new memory slower. coldload measured that cost into the numbers above.

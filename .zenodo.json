@@ -1,0 +1,8 @@
+{
+  "title": "vllm-network-storage-weight-loading-optimizer: Load vLLM model weights from network storage (EFS, NFS, S3) fastest, within your memory limit.",
+  "description": "A neutral, reproducible benchmark for how fast LLM weights load from storage at cold start, and how much host memory it costs. Compares safetensors, NVIDIA Run:ai Model Streamer, IBM fastsafetensors, CoreWeave Tensorizer and torch.load on shape-faithful checkpoints of real models, with verified cold caches, storage-ceiling efficiency and a Go network-storage emulator. Includes reference results.",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [{ "name": "Pattan, Ameerul Ali Shah" }],
+  "keywords": ["large language models", "inference", "cold start", "model loading", "safetensors", "storage", "benchmark"]
+}

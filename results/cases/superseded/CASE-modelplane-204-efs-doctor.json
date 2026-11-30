@@ -1,0 +1,141 @@
+{
+ "checkpoint": {
+  "files": 4,
+  "bytes": 3738867144,
+  "tensors": 1179,
+  "median_tensor_bytes": 3145728,
+  "max_tensor_bytes": 16777216,
+  "share_under_1mib": 0.01272264631043257,
+  "dtypes": {
+   "BF16": 1179
+  },
+  "shards": [
+   {
+    "file": "model-00001-of-00004.safetensors",
+    "bytes": 1198572960,
+    "tensors": 382
+   },
+   {
+    "file": "model-00002-of-00004.safetensors",
+    "bytes": 1199101296,
+    "tensors": 378
+   },
+   {
+    "file": "model-00003-of-00004.safetensors",
+    "bytes": 1199101304,
+    "tensors": 378
+   },
+   {
+    "file": "model-00004-of-00004.safetensors",
+    "bytes": 142091584,
+    "tensors": 41
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.08,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "11",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v726",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 2,
+  "mem_bytes": 8413835264,
+  "python": "3.13.18",
+  "data_device": "coldload-netfs",
+  "data_fstype": "fuse.coldload",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": false,
+  "fs": "fuseblk",
+  "read_ahead_kb": "256",
+  "container_limit": 6266351616,
+  "mem_available": 7688773632
+ },
+ "measurement": {
+  "shard": {
+   "file": "model-00003-of-00004.safetensors",
+   "bytes": 1199101304,
+   "tensors": 378
+  },
+  "ceiling": {
+   "gbps": 1.3533559534911803,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "direct",
+   "bytes": 1199101304
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 4.4799973529999875,
+    "gbps": 0.2676566992159121,
+    "efficiency": 0.19777258046964835,
+    "anon_multiple": 0.0005431267548684111,
+    "anon_bytes": 651264,
+    "cache_ok": true,
+    "runs": 1
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 1.2713324970000315,
+    "gbps": 0.9431846561222373,
+    "efficiency": 0.6969228263186444,
+    "anon_multiple": 0.22443944569340574,
+    "anon_bytes": 269125632.0,
+    "cache_ok": true,
+    "runs": 2
+   },
+   "runai-streamer": {
+    "loader": "runai-streamer",
+    "opts": {},
+    "seconds": 0.8546598480000114,
+    "gbps": 1.4030158393494392,
+    "efficiency": 1.0366938836232655,
+    "anon_multiple": 1.003921983892697,
+    "anon_bytes": 1203804160.0,
+    "cache_ok": true,
+    "runs": 2
+   },
+   "fastsafetensors": {
+    "loader": "fastsafetensors",
+    "opts": {},
+    "seconds": 0.9503951714999914,
+    "gbps": 1.2616870749748026,
+    "efficiency": 0.9322655076220676,
+    "anon_multiple": 1.0149211546516674,
+    "anon_bytes": 1216993280.0,
+    "cache_ok": true,
+    "runs": 2
+   }
+  }
+ },
+ "advice": [
+  "Use runai-streamer. It is 1.40 GB/s here; the exact settings are below.",
+  "Expected weight-load time for the full 3.5 GiB checkpoint: about 3 s at 1.40 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "Storage is the bottleneck: the best loader reaches 104% of what this storage delivered (1.35 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.",
+  "Slowest here: safetensors (0.27 GB/s), 5.2x slower than runai-streamer.",
+  "Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 1.4 GiB, runai-streamer 4.1 GiB, fastsafetensors 4.1 GiB (your container memory limit: 5.8 GiB).",
+  "Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.",
+  "The checkpoint is on a FUSE mount (readahead 256 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight."
+ ],
+ "best": "runai-streamer",
+ "fix": [
+  "vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer",
+  "# Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.",
+  "# Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM."
+ ],
+ "scope": "Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it."
+}

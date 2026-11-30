@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use vllm-network-storage-weight-loading-optimizer, please cite it as below."
+title: "vllm-network-storage-weight-loading-optimizer: Load vLLM model weights from network storage (EFS, NFS, S3) fastest, within your memory limit."
+type: software
+authors:
+  - family-names: "Pattan"
+    given-names: "Ameerul Ali Shah"
+version: 0.1.0
+date-released: 2026-11-22
+license: Apache-2.0
+repository-code: "https://github.com/AmeerulShah/vllm-network-storage-weight-loading-optimizer"
+keywords:
+  - large language models
+  - inference
+  - cold start
+  - model loading
+  - safetensors
+  - storage
+  - benchmark

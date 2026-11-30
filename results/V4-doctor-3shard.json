@@ -1,0 +1,128 @@
+{
+ "checkpoint": {
+  "files": 4,
+  "bytes": 3738867144,
+  "tensors": 1179,
+  "median_tensor_bytes": 3145728,
+  "share_under_1mib": 0.01272264631043257,
+  "dtypes": {
+   "BF16": 1179
+  },
+  "shards": [
+   {
+    "file": "model-00001-of-00004.safetensors",
+    "bytes": 1198572960,
+    "tensors": 382
+   },
+   {
+    "file": "model-00002-of-00004.safetensors",
+    "bytes": 1199101296,
+    "tensors": 378
+   },
+   {
+    "file": "model-00003-of-00004.safetensors",
+    "bytes": 1199101304,
+    "tensors": 378
+   },
+   {
+    "file": "model-00004-of-00004.safetensors",
+    "bytes": 142091584,
+    "tensors": 41
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.22,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "11",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v726",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 2,
+  "mem_bytes": 8413835264,
+  "python": "3.13.18",
+  "data_device": "/dev/vda",
+  "data_fstype": "ext4",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": false,
+  "fs": "ext2/ext3",
+  "read_ahead_kb": "128",
+  "container_limit": 6266351616,
+  "mem_available": 7642959872
+ },
+ "measurement": {
+  "shard": {
+   "file": "model-00003-of-00004.safetensors",
+   "bytes": 1199101304,
+   "tensors": 378
+  },
+  "ceiling": {
+   "gbps": 3.9715709359356435,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "buffered",
+   "bytes": 1199101304
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 0.47489012599999114,
+    "gbps": 2.5250078667671065,
+    "efficiency": 0.635770557166758,
+    "anon_multiple": 0.0005021360563877762,
+    "cache_ok": true
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 0.3339871040000162,
+    "gbps": 3.59026228749222,
+    "efficiency": 0.9039904726381042,
+    "anon_multiple": 0.22441553445262535,
+    "cache_ok": true
+   },
+   "runai-streamer": {
+    "loader": "runai-streamer",
+    "opts": {},
+    "seconds": 0.34105686150002157,
+    "gbps": 3.5158398477197155,
+    "efficiency": 0.8852516811188305,
+    "anon_multiple": 1.0039305236215472,
+    "cache_ok": true
+   },
+   "fastsafetensors": {
+    "loader": "fastsafetensors",
+    "opts": {},
+    "seconds": 0.6444001730000082,
+    "gbps": 1.8608022689031536,
+    "efficiency": 0.4685305383988505,
+    "anon_multiple": 1.0149296943805175,
+    "cache_ok": true
+   }
+  }
+ },
+ "advice": [
+  "Use safetensors-prefetch. It is 3.59 GB/s here; the exact settings are below.",
+  "Expected weight-load time for the full 3.5 GiB checkpoint: about 1 s at 3.59 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "Storage is the bottleneck: the best loader reaches 90% of what this storage delivered (3.97 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.",
+  "Slowest here: fastsafetensors (1.86 GB/s), 1.9x slower than safetensors-prefetch."
+ ],
+ "best": "safetensors-prefetch",
+ "fix": [
+  "vllm serve /home/claude/cl-data/qwen3-30b-a3b-L3@1.2G --load-format safetensors --safetensors-load-strategy prefetch",
+  "# Container memory for loading: at least 2Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top."
+ ],
+ "scope": "Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it."
+}

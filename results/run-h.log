@@ -1,0 +1,66 @@
+[local] qwen3-0.6b: storage ceiling 3.69 GB/s (4 threads)
+[local] qwen3-0.6b runai-streamer rep0: 2.40s 0.50 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b safetensors rep0: 1.00s 1.20 GB/s anon 0.30 GB verify=True
+[local] qwen3-0.6b fastsafetensors rep0: 1.10s 1.08 GB/s anon 1.51 GB verify=True
+[local] qwen3-0.6b safetensors rep1: 2.06s 0.58 GB/s anon 0.30 GB verify=True
+[local] qwen3-0.6b fastsafetensors rep1: 0.79s 1.51 GB/s anon 1.51 GB verify=True
+[local] qwen3-0.6b runai-streamer rep1: 3.64s 0.33 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep2: 2.25s 0.53 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b fastsafetensors rep2: 0.84s 1.41 GB/s anon 1.51 GB verify=True
+[local] qwen3-0.6b safetensors rep2: 1.63s 0.73 GB/s anon 0.30 GB verify=True
+[local] qwen3-30b-a3b-L2: storage ceiling 3.13 GB/s (16 threads)
+[local] qwen3-30b-a3b-L2 runai-streamer rep0: 7.84s 0.32 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 safetensors rep0: 2.25s 1.11 GB/s anon 0.30 GB verify=True
+[local] qwen3-30b-a3b-L2 fastsafetensors rep0: 2.34s 1.07 GB/s anon 2.82 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep1: 6.74s 0.37 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 safetensors rep1: 2.91s 0.86 GB/s anon 0.30 GB verify=True
+[local] qwen3-30b-a3b-L2 fastsafetensors rep1: 2.20s 1.13 GB/s anon 2.82 GB verify=True
+[local] qwen3-30b-a3b-L2 fastsafetensors rep2: 2.29s 1.09 GB/s anon 2.82 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep2: 6.71s 0.37 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 safetensors rep2: 2.63s 0.95 GB/s anon 0.30 GB verify=True
+[local] llama3.1-70b-L1: storage ceiling 3.11 GB/s (16 threads)
+[local] llama3.1-70b-L1 fastsafetensors rep0: 1.34s 1.28 GB/s anon 2.03 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep0: 4.89s 0.35 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 safetensors rep0: 1.13s 1.51 GB/s anon 0.30 GB verify=True
+[local] llama3.1-70b-L1 safetensors rep1: 1.17s 1.46 GB/s anon 0.30 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep1: 4.01s 0.43 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 fastsafetensors rep1: 1.35s 1.26 GB/s anon 2.03 GB verify=True
+[local] llama3.1-70b-L1 safetensors rep2: 1.79s 0.96 GB/s anon 0.30 GB verify=True
+[local] llama3.1-70b-L1 fastsafetensors rep2: 1.09s 1.57 GB/s anon 2.03 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep2: 4.68s 0.37 GB/s anon 2.02 GB verify=True
+[local] qwen3-0.6b: storage ceiling 2.98 GB/s (16 threads)
+[local] qwen3-0.6b runai-streamer rep0: 3.08s 0.39 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep1: 1.63s 0.73 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep2: 1.70s 0.70 GB/s anon 1.50 GB verify=True
+[local] qwen3-30b-a3b-L2: storage ceiling 3.85 GB/s (16 threads)
+[local] qwen3-30b-a3b-L2 runai-streamer rep0: 6.27s 0.40 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep1: 2.92s 0.85 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep2: 3.35s 0.74 GB/s anon 2.80 GB verify=True
+[local] llama3.1-70b-L1: storage ceiling 3.36 GB/s (16 threads)
+[local] llama3.1-70b-L1 runai-streamer rep0: 4.50s 0.38 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep1: 2.69s 0.64 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep2: 3.02s 0.57 GB/s anon 2.02 GB verify=True
+[local] qwen3-0.6b: storage ceiling 3.36 GB/s (1 threads)
+[local] qwen3-0.6b runai-streamer rep0: 2.29s 0.52 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep1: 1.84s 0.65 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep2: 1.67s 0.71 GB/s anon 1.50 GB verify=True
+[local] qwen3-30b-a3b-L2: storage ceiling 3.26 GB/s (16 threads)
+[local] qwen3-30b-a3b-L2 runai-streamer rep0: 6.25s 0.40 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep1: 4.80s 0.52 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep2: 4.44s 0.56 GB/s anon 2.80 GB verify=True
+[local] llama3.1-70b-L1: storage ceiling 3.12 GB/s (16 threads)
+[local] llama3.1-70b-L1 runai-streamer rep0: 3.47s 0.49 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep1: 2.56s 0.67 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep2: 2.45s 0.70 GB/s anon 2.02 GB verify=True
+[local] qwen3-0.6b: storage ceiling 3.56 GB/s (4 threads)
+[local] qwen3-0.6b runai-streamer rep0: 2.41s 0.49 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep1: 1.94s 0.62 GB/s anon 1.50 GB verify=True
+[local] qwen3-0.6b runai-streamer rep2: 1.23s 0.97 GB/s anon 1.50 GB verify=True
+[local] qwen3-30b-a3b-L2: storage ceiling 3.16 GB/s (4 threads)
+[local] qwen3-30b-a3b-L2 runai-streamer rep0: 6.53s 0.38 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep1: 3.07s 0.81 GB/s anon 2.80 GB verify=True
+[local] qwen3-30b-a3b-L2 runai-streamer rep2: 3.00s 0.83 GB/s anon 2.80 GB verify=True
+[local] llama3.1-70b-L1: storage ceiling 3.33 GB/s (16 threads)
+[local] llama3.1-70b-L1 runai-streamer rep0: 4.75s 0.36 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep1: 1.73s 0.99 GB/s anon 2.02 GB verify=True
+[local] llama3.1-70b-L1 runai-streamer rep2: 1.85s 0.93 GB/s anon 2.02 GB verify=True

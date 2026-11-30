@@ -1,0 +1,109 @@
+{
+ "case": "model-streamer-225-moe",
+ "workload": "qwen3-next-80b-L1",
+ "profile": "local",
+ "limit_gib": null,
+ "workers": 1,
+ "doctor_workers": 1,
+ "user_setting": {
+  "loader": "runai-streamer",
+  "opts": {}
+ },
+ "doctor_pick": {
+  "name": "safetensors-prefetch",
+  "loader": "safetensors-prefetch",
+  "opts": {},
+  "fix": [
+   "vllm serve /home/claude/cl-data/qwen3-next-80b-L1 --load-format safetensors --safetensors-load-strategy prefetch",
+   "# Kubernetes container spec:",
+   "#   args: [\"--load-format\", \"safetensors\", \"--safetensors-load-strategy\", \"prefetch\"]",
+   "#   resources.limits.memory: at least 5Gi for loading (keeps the checkpoint in page cache; with less, prefetch slows down), plus your server's own needs"
+  ]
+ },
+ "loads": {
+  "user": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 0.6687653699999885,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 0.6375580600000035,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 0.6977710010000067,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 0.6687653699999885
+  },
+  "doctor": {
+   "loader": "safetensors-prefetch",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 0.6664350409999997,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 0.7180073929999935,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 0.6704760860000079,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 0.6704760860000079
+  },
+  "vllm_default": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 1.1289204500000096,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 1.0548856739999906,
+     "error": "",
+     "peak_gib": 0.0
+    },
+    {
+     "ok": true,
+     "seconds": 1.1663924899999927,
+     "error": "",
+     "peak_gib": 0.0
+    }
+   ],
+   "median_s": 1.1289204500000096
+  }
+ },
+ "verdict": {
+  "user_ok": true,
+  "doctor_ok": true,
+  "speedup_vs_user": 0.9974485055682965,
+  "speedup_vs_vllm_default": 1.683759456261944
+ }
+}

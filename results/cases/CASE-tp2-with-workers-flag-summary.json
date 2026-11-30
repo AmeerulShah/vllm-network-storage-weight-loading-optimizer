@@ -1,0 +1,83 @@
+{
+ "case": "tp2-with-workers-flag",
+ "workload": "qwen3-30b-a3b-L3@1.2G",
+ "profile": "net:1ms:1500:64:256",
+ "limit_gib": 6.0,
+ "workers": 2,
+ "doctor_workers": 2,
+ "user_setting": {
+  "loader": "runai-streamer",
+  "opts": {}
+ },
+ "doctor_pick": {
+  "name": "safetensors-prefetch",
+  "loader": "safetensors-prefetch",
+  "opts": {},
+  "fix": [
+   "vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format safetensors --safetensors-load-strategy prefetch",
+   "# Container memory for loading: at least 6Gi (Kubernetes resources.limits.memory), enough page cache to hold the checkpoint; with less, prefetch still loads but slower. This covers loading only; leave room for your server's own needs on top."
+  ]
+ },
+ "loads": {
+  "user": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": false,
+   "runs": [
+    {
+     "ok": false,
+     "seconds": null,
+     "error": "OOM-killed (1 of 2 workers): ",
+     "peak_gib": 5.6
+    }
+   ],
+   "median_s": null
+  },
+  "doctor": {
+   "loader": "safetensors-prefetch",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 4.3946595359998355,
+     "error": "",
+     "peak_gib": 5.03
+    },
+    {
+     "ok": true,
+     "seconds": 4.44301323500008,
+     "error": "",
+     "peak_gib": 5.03
+    }
+   ],
+   "median_s": 4.418836385499958
+  },
+  "vllm_default": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 16.111282125999878,
+     "error": "",
+     "peak_gib": 4.53
+    },
+    {
+     "ok": true,
+     "seconds": 16.335251671999913,
+     "error": "",
+     "peak_gib": 4.53
+    }
+   ],
+   "median_s": 16.223266898999896
+  }
+ },
+ "verdict": {
+  "user_ok": false,
+  "doctor_ok": true,
+  "speedup_vs_user": null,
+  "speedup_vs_vllm_default": 3.6713889095860597
+ }
+}

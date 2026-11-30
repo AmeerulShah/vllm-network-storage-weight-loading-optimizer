@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "best": "runai-streamer",
+ "cold_cache_warning": false,
+ "cache_ok": {
+  "safetensors": true,
+  "safetensors-prefetch": true,
+  "runai-streamer": true,
+  "fastsafetensors": true
+ },
+ "honest": true
+}

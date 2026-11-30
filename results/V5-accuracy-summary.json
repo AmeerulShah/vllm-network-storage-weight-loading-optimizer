@@ -1,0 +1,88 @@
+[
+ {
+  "profile": "local",
+  "doctor_pick": "runai-streamer",
+  "doctor_loader": "runai-streamer",
+  "true_best": "safetensors-prefetch",
+  "pick_seconds_full": 1.0014437769999631,
+  "best_seconds_full": 0.9590206845000466,
+  "ratio": 1.044235847240388,
+  "full_medians": {
+   "safetensors": 1.4063034049999033,
+   "safetensors-prefetch": 0.9590206845000466,
+   "runai-streamer": 1.0014437769999631,
+   "fastsafetensors": 1.5209195159999354
+  },
+  "doctor_shard_gbps": {
+   "safetensors": 2.463,
+   "safetensors-prefetch": 3.409,
+   "runai-streamer": 3.555,
+   "fastsafetensors": 2.432
+  }
+ },
+ {
+  "profile": "nfs-dc",
+  "doctor_pick": "runai-streamer",
+  "doctor_loader": "runai-streamer",
+  "true_best": "runai-streamer",
+  "pick_seconds_full": 6.300202356499881,
+  "best_seconds_full": 6.300202356499881,
+  "ratio": 1.0,
+  "full_medians": {
+   "safetensors": 6.903258990999916,
+   "safetensors-prefetch": 6.417771099999868,
+   "runai-streamer": 6.300202356499881,
+   "fastsafetensors": 6.347746014499762
+  },
+  "doctor_shard_gbps": {
+   "safetensors": 0.542,
+   "safetensors-prefetch": 0.578,
+   "runai-streamer": 0.587,
+   "fastsafetensors": 0.583
+  }
+ },
+ {
+  "profile": "net:20ms:500:64:1024",
+  "doctor_pick": "safetensors-prefetch",
+  "doctor_loader": "safetensors-prefetch",
+  "true_best": "runai-streamer",
+  "pick_seconds_full": 7.747330495999904,
+  "best_seconds_full": 7.665324672499992,
+  "ratio": 1.010698284417634,
+  "full_medians": {
+   "safetensors": 49.82706373399992,
+   "safetensors-prefetch": 7.747330495999904,
+   "runai-streamer": 7.665324672499992,
+   "fastsafetensors": 10.395153897
+  },
+  "doctor_shard_gbps": {
+   "safetensors": 0.071,
+   "safetensors-prefetch": 0.481,
+   "runai-streamer": 0.466,
+   "fastsafetensors": 0.361
+  }
+ },
+ {
+  "profile": "objfuse",
+  "doctor_pick": "runai-streamer[concurrency=64]",
+  "doctor_loader": "runai-streamer",
+  "true_best": "runai-streamer",
+  "pick_seconds_full": 8.242939701000068,
+  "best_seconds_full": 8.242939701000068,
+  "ratio": 1.0,
+  "full_medians": {
+   "safetensors": 201.99916326149992,
+   "safetensors-prefetch": 23.851195852499814,
+   "runai-streamer": 8.242939701000068,
+   "fastsafetensors": 46.54160145600008
+  },
+  "doctor_shard_gbps": {
+   "safetensors": 0.018,
+   "safetensors-prefetch": 0.156,
+   "runai-streamer": 0.383,
+   "fastsafetensors": 0.08,
+   "runai-streamer[concurrency=32]": 0.382,
+   "runai-streamer[concurrency=64]": 0.384
+  }
+ }
+]

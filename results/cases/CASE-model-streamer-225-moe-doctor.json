@@ -1,0 +1,127 @@
+{
+ "checkpoint": {
+  "files": 1,
+  "bytes": 3261271240,
+  "tensors": 1545,
+  "median_tensor_bytes": 2097152,
+  "max_tensor_bytes": 16777216,
+  "share_under_1mib": 0.0025889967637540453,
+  "dtypes": {
+   "BF16": 1545
+  },
+  "shards": [
+   {
+    "file": "model.safetensors",
+    "bytes": 3261271240,
+    "tensors": 1545
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.9,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "11",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v880",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpus": 2,
+  "mem_bytes": 8413396992,
+  "python": "3.13.18",
+  "data_device": "/dev/vda",
+  "data_fstype": "ext4",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": false,
+  "fs": "ext2/ext3",
+  "read_ahead_kb": "128",
+  "container_limit": 6265913344,
+  "vllm": null,
+  "mem_available": 7746027520
+ },
+ "measurement": {
+  "shard": {
+   "file": "model.safetensors",
+   "bytes": 3261271240,
+   "tensors": 1545
+  },
+  "ceiling": {
+   "gbps": 3.763321998102446,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "direct",
+   "bytes": 3261271240
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 2.5398224620000036,
+    "gbps": 1.284054806504816,
+    "efficiency": 0.34120248204970666,
+    "anon_multiple": 0.0007196604720311457,
+    "anon_bytes": 2347008,
+    "cache_ok": true,
+    "runs": 1
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 0.7443136145000011,
+    "gbps": 4.381582140198774,
+    "efficiency": 1.164285740738653,
+    "anon_multiple": 0.08304856728200259,
+    "anon_bytes": 270843904.0,
+    "cache_ok": true,
+    "runs": 2
+   },
+   "runai-streamer": {
+    "loader": "runai-streamer",
+    "opts": {},
+    "seconds": 0.7409030305000073,
+    "gbps": 4.401751789028441,
+    "efficiency": 1.1696452738426066,
+    "anon_multiple": 1.0016430378234962,
+    "anon_bytes": 3266629632.0,
+    "cache_ok": true,
+    "runs": 2
+   },
+   "fastsafetensors": {
+    "loader": "fastsafetensors",
+    "opts": {},
+    "seconds": 1.1331582950000154,
+    "gbps": 2.8780367706702052,
+    "efficiency": 0.7647596384580905,
+    "anon_multiple": 1.0062592892457483,
+    "anon_bytes": 3281684480.0,
+    "cache_ok": true,
+    "runs": 2
+   }
+  },
+  "workers": 1
+ },
+ "advice": [
+  "Use safetensors-prefetch. At 4.38 GB/s it is within 5% of the fastest (runai-streamer, 4.40 GB/s) and needs 2.8 GiB less private RAM, so less OOM risk; the exact settings are below.",
+  "Expected weight-load time for the full 3.0 GiB checkpoint: about 1 s at 4.38 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "The loaders beat the storage probe (3.76 GB/s), so a cache below this OS (hypervisor, storage array) served some reads, or the probe under-measured. The loader ranking holds; the storage-vs-loader verdict is skipped.",
+  "Slowest here: safetensors (1.28 GB/s), 3.4x slower than safetensors-prefetch.",
+  "Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 3.6 GiB incl. page cache, runai-streamer 3.6 GiB, fastsafetensors 3.7 GiB (your container memory limit: 5.8 GiB)."
+ ],
+ "best": "safetensors-prefetch",
+ "fix": [
+  "vllm serve /home/claude/cl-data/qwen3-next-80b-L1 --load-format safetensors --safetensors-load-strategy prefetch",
+  "# Kubernetes container spec:",
+  "#   args: [\"--load-format\", \"safetensors\", \"--safetensors-load-strategy\", \"prefetch\"]",
+  "#   resources.limits.memory: at least 5Gi for loading (keeps the checkpoint in page cache; with less, prefetch slows down), plus your server's own needs"
+ ],
+ "scope": "Covers the weight-loading stage, storage to host memory, where slow network or object storage and container OOM kills happen."
+}

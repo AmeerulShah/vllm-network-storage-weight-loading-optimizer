@@ -1,0 +1,89 @@
+{
+ "case": "model-streamer-357-buffer",
+ "workload": "llama3.1-70b-L4@2.2G",
+ "profile": "net:20ms:500:64:1024",
+ "limit_gib": 4.0,
+ "user_setting": {
+  "loader": "runai-streamer",
+  "opts": {}
+ },
+ "doctor_pick": {
+  "name": "runai-streamer[memory_limit=1024MiB]",
+  "loader": "runai-streamer",
+  "opts": {
+   "stream": true,
+   "memory_limit": 1073741824
+  },
+  "fix": [
+   "export RUNAI_STREAMER_MEMORY_LIMIT=1073741824",
+   "vllm serve /home/claude/coldload-mnt/llama3.1-70b-L4@2.2G --load-format runai_streamer",
+   "# Container memory for loading: at least 3Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.",
+   "# Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM."
+  ]
+ },
+ "loads": {
+  "user": {
+   "loader": "runai-streamer",
+   "opts": {},
+   "ok": false,
+   "runs": [
+    {
+     "ok": false,
+     "seconds": null,
+     "error": "OOM-killed: ",
+     "peak_gib": 4.0
+    }
+   ],
+   "median_s": null
+  },
+  "doctor": {
+   "loader": "runai-streamer",
+   "opts": {
+    "stream": true,
+    "memory_limit": 1073741824
+   },
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 14.594737233999922,
+     "error": "",
+     "peak_gib": 1.77
+    },
+    {
+     "ok": true,
+     "seconds": 14.570144817000028,
+     "error": "",
+     "peak_gib": 1.76
+    }
+   ],
+   "median_s": 14.582441025499975
+  },
+  "vllm_default": {
+   "loader": "safetensors",
+   "opts": {},
+   "ok": true,
+   "runs": [
+    {
+     "ok": true,
+     "seconds": 27.643453731000022,
+     "error": "",
+     "peak_gib": 4.0
+    },
+    {
+     "ok": true,
+     "seconds": 27.613247589000025,
+     "error": "",
+     "peak_gib": 4.0
+    }
+   ],
+   "median_s": 27.628350660000024
+  }
+ },
+ "verdict": {
+  "user_ok": false,
+  "doctor_ok": true,
+  "speedup_vs_user": null,
+  "speedup_vs_vllm_default": 1.8946314003044464
+ }
+}

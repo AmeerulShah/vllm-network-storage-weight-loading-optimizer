@@ -1,0 +1,123 @@
+{
+ "checkpoint": {
+  "files": 1,
+  "bytes": 1192135120,
+  "tensors": 310,
+  "median_tensor_bytes": 2097152,
+  "share_under_1mib": 0.36451612903225805,
+  "dtypes": {
+   "BF16": 310
+  },
+  "shards": [
+   {
+    "file": "model.safetensors",
+    "bytes": 1192135120,
+    "tensors": 310
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.85,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "9",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v726",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 2,
+  "mem_bytes": 8413835264,
+  "python": "3.13.18",
+  "data_device": "coldload-netfs",
+  "data_fstype": "fuse.coldload",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": true,
+  "fs": "fuseblk",
+  "read_ahead_kb": "1024",
+  "container_limit": 6266351616,
+  "mem_available": 7415214080
+ },
+ "measurement": {
+  "shard": {
+   "file": "model.safetensors",
+   "bytes": 1192135120,
+   "tensors": 310
+  },
+  "ceiling": {
+   "gbps": 0.47180620511224947,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "direct",
+   "bytes": 1192135120
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 48.97238130749997,
+    "gbps": 0.024343009022055218,
+    "efficiency": 0.051595355801358454,
+    "anon_multiple": 0.0013417002596148664,
+    "cache_ok": true
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 7.72980438400009,
+    "gbps": 0.15422578124584868,
+    "efficiency": 0.32688374924860547,
+    "anon_multiple": 0.22625601701927883,
+    "cache_ok": true
+   },
+   "runai-streamer": {
+    "loader": "runai-streamer",
+    "opts": {},
+    "seconds": 3.1796294559999296,
+    "gbps": 0.3749289458085918,
+    "efficiency": 0.7946672632662617,
+    "anon_multiple": 1.0027053443404972,
+    "cache_ok": true
+   },
+   "fastsafetensors": {
+    "loader": "fastsafetensors",
+    "opts": {},
+    "seconds": 14.998393289999967,
+    "gbps": 0.07948418853603768,
+    "efficiency": 0.16846787446792325,
+    "anon_multiple": 1.0148957477236304,
+    "cache_ok": true
+   },
+   "runai-streamer[no_register_buffers]": {
+    "loader": "runai-streamer",
+    "opts": {
+     "no_register_buffers": true
+    },
+    "seconds": 3.1761317304999466,
+    "gbps": 0.37534183754158995,
+    "efficiency": 0.7955423931999596,
+    "anon_multiple": 1.0029407002119022,
+    "cache_ok": true
+   }
+  }
+ },
+ "advice": [
+  "Use runai-streamer[no_register_buffers]: --load-format runai_streamer with RUNAI_STREAMER_FS_NO_REGISTER_BUFFERS=1.",
+  "Expected weight-load time for the full 1.1 GiB checkpoint: about 3 s at 0.38 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "The loader is the bottleneck: the best one reaches 80% of the 0.47 GB/s this storage delivered.",
+  "Slowest here: safetensors (0.02 GB/s), 15.4x slower than runai-streamer[no_register_buffers].",
+  "This VM returns freed memory to its hypervisor (free page reporting), which makes loaders that copy into new memory slower. coldload measured that cost into the numbers above. For Run:ai Model Streamer, RUNAI_STREAMER_FS_NO_REGISTER_BUFFERS=1 was tested and is included above.",
+  "Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.",
+  "36% of the 310 tensors are under 1 MiB; every loader pays a per-tensor cost (13-21 us each on the reference host), about 0.0 s for this checkpoint.",
+  "The checkpoint is on a FUSE mount (readahead 1024 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight."
+ ],
+ "best": "runai-streamer[no_register_buffers]"
+}

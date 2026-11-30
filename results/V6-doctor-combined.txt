@@ -1,0 +1,36 @@
+coldload doctor: /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G
+
+Checkpoint: 3.5 GiB in 4 files, 1,179 tensors (median 3.0 MiB), dtypes {'BF16': 1179}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 3.0 GiB, file system fuseblk, THP madvise, free page reporting off, first-touch 7.32 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model-00003-of-00004.safetensors (1.12 GiB, 378 tensors)
+  safetensors                          0.02 GB/s (4% of storage), extra RAM 0.00x
+  safetensors-prefetch                 0.16 GB/s (33% of storage), extra RAM 0.22x
+  runai-streamer                       0.38 GB/s (80% of storage), extra RAM 1.00x
+  fastsafetensors                      0.08 GB/s (17% of storage), extra RAM 1.01x
+  runai-streamer[memory_limit=805306368] 0.39 GB/s (81% of storage), extra RAM 0.81 GiB (bounded)
+  runai-streamer[concurrency=32]       0.38 GB/s (tuning, no clear gain; keeping the default)
+  runai-streamer[concurrency=64]       0.38 GB/s (tuning, no clear gain; keeping the default)
+
+Recommendation:
+  - Use runai-streamer[memory_limit=805306368]. It is 0.39 GB/s here; the exact settings are below.
+  - Run:ai's default buffer (up to 40 GB) would hold the whole 3.5 GiB checkpoint in RAM (4.1 GiB), over this limit. Capping it with RUNAI_STREAMER_MEMORY_LIMIT=805306368 keeps it under 1.4 GiB at any model size and keeps its speed.
+  - Expected weight-load time for the full 3.5 GiB checkpoint: about 10 s at 0.39 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - Storage is the bottleneck: the best loader reaches 81% of what this storage delivered (0.48 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.
+  - Slowest here: safetensors (0.02 GB/s), 21.6x slower than runai-streamer[memory_limit=805306368].
+  - Prefetch was not recommended: the full checkpoint (3.5 GiB) does not fit in 90% of the page cache available here (2.4 GiB), so prefetched data would be evicted before it is read (vLLM applies the same rule).
+  - Memory: runai-streamer would need about 4.1 GiB of private RAM for this model, over 90% of the 3.0 GiB container memory limit; it risks an OOM kill mid-load.
+  - Memory: fastsafetensors would need about 4.1 GiB of private RAM for this model, over 90% of the 3.0 GiB container memory limit; it risks an OOM kill mid-load.
+  - Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 1.4 GiB, runai-streamer[memory_limit=805306368] 1.4 GiB, runai-streamer 4.1 GiB, fastsafetensors 4.1 GiB (your container memory limit: 3.0 GiB).
+  - Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.
+  - The checkpoint is on a FUSE mount (readahead 1024 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight.
+
+Run this:
+  export RUNAI_STREAMER_MEMORY_LIMIT=805306368
+  vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer
+  # Container memory for loading: at least 2Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.
+  # Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM.
+
+Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it.
+(doctor took 307 s)

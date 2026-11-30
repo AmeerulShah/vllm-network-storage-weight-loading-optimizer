@@ -1,0 +1,32 @@
+coldload doctor: /home/claude/cl-data/qwen3-next-80b-L1
+
+Checkpoint: 3.0 GiB in 1 files, 1,545 tensors (median 2.0 MiB), dtypes {'BF16': 1545}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 5.8 GiB, file system ext2/ext3, THP madvise, free page reporting off, first-touch 7.9 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model.safetensors (3.04 GiB, 1545 tensors)
+  safetensors                          1.28 GB/s (34% of storage), extra RAM 0.00x
+  safetensors-prefetch                 4.38 GB/s (116% of storage), extra RAM 0.08x
+  runai-streamer                       4.40 GB/s (117% of storage), extra RAM 1.00x
+  fastsafetensors                      2.88 GB/s (76% of storage), extra RAM 1.01x
+
+Recommendation:
+  - Use safetensors-prefetch. At 4.38 GB/s it is within 5% of the fastest (runai-streamer, 4.40 GB/s) and needs 2.8 GiB less private RAM, so less OOM risk; the exact settings are below.
+  - Expected weight-load time for the full 3.0 GiB checkpoint: about 1 s at 4.38 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - The loaders beat the storage probe (3.76 GB/s), so a cache below this OS (hypervisor, storage array) served some reads, or the probe under-measured. The loader ranking holds; the storage-vs-loader verdict is skipped.
+  - Slowest here: safetensors (1.28 GB/s), 3.4x slower than safetensors-prefetch.
+  - Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 3.6 GiB incl. page cache, runai-streamer 3.6 GiB, fastsafetensors 3.7 GiB (your container memory limit: 5.8 GiB).
+
+Run this:
+  vllm serve /home/claude/cl-data/qwen3-next-80b-L1 --load-format safetensors --safetensors-load-strategy prefetch
+  # Kubernetes container spec:
+  #   args: ["--load-format", "safetensors", "--safetensors-load-strategy", "prefetch"]
+  #   resources.limits.memory: at least 5Gi for loading (keeps the checkpoint in page cache; with less, prefetch slows down), plus your server's own needs
+
+Covers the weight-loading stage, storage to host memory, where slow network or object storage and container OOM kills happen.
+(doctor took 122 s)
+
+user {"loader": "runai-streamer", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 0.6687653699999885, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 0.6375580600000035, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 0.6977710010000067, "error": "", "peak_gib": 0.0}], "median_s": 0.6687653699999885}
+doctor {"loader": "safetensors-prefetch", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 0.6664350409999997, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 0.7180073929999935, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 0.6704760860000079, "error": "", "peak_gib": 0.0}], "median_s": 0.6704760860000079}
+vllm_default {"loader": "safetensors", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 1.1289204500000096, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 1.0548856739999906, "error": "", "peak_gib": 0.0}, {"ok": true, "seconds": 1.1663924899999927, "error": "", "peak_gib": 0.0}], "median_s": 1.1289204500000096}
+{"user_ok": true, "doctor_ok": true, "speedup_vs_user": 0.9974485055682965, "speedup_vs_vllm_default": 1.683759456261944}

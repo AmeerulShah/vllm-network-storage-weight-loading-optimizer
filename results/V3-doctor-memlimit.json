@@ -1,0 +1,103 @@
+{
+ "checkpoint": {
+  "files": 1,
+  "bytes": 2492578784,
+  "tensors": 786,
+  "median_tensor_bytes": 3145728,
+  "share_under_1mib": 0.01272264631043257,
+  "dtypes": {
+   "BF16": 786
+  },
+  "shards": [
+   {
+    "file": "model.safetensors",
+    "bytes": 2492578784,
+    "tensors": 786
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.28,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "9",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v726",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 2,
+  "mem_bytes": 8413835264,
+  "python": "3.13.18",
+  "data_device": "/dev/vda",
+  "data_fstype": "ext4",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": true,
+  "fs": "ext2/ext3",
+  "read_ahead_kb": "128",
+  "container_limit": 2673614848,
+  "mem_available": 7339229184
+ },
+ "measurement": {
+  "shard": {
+   "file": "model.safetensors",
+   "bytes": 2492578784,
+   "tensors": 786
+  },
+  "ceiling": {
+   "gbps": 3.810316733921837,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "buffered",
+   "bytes": 2492578784
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 1.2265469500000563,
+    "gbps": 2.0321919059028972,
+    "efficiency": 0.5333393646284169,
+    "anon_multiple": 0.000478193912124705,
+    "cache_ok": true
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 1.5940701345000434,
+    "gbps": 1.5636569119850932,
+    "efficiency": 0.41037452295354754,
+    "anon_multiple": 0.10820985949626057,
+    "cache_ok": true
+   },
+   "runai-streamer": {
+    "error": "OOM-killed: "
+   },
+   "fastsafetensors": {
+    "error": "OOM-killed: "
+   },
+   "runai-streamer[no_register_buffers]": {
+    "error": "OOM-killed: "
+   }
+  }
+ },
+ "advice": [
+  "Use safetensors: --load-format safetensors (vLLM's default).",
+  "Expected weight-load time for the full 2.3 GiB checkpoint: about 1 s at 2.03 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "The loader is the bottleneck: the best one reaches 53% of the 3.81 GB/s this storage delivered.",
+  "Slowest here: safetensors-prefetch (1.56 GB/s), 1.3x slower than safetensors.",
+  "Memory: runai-streamer was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.",
+  "Memory: fastsafetensors was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.",
+  "Memory: runai-streamer[no_register_buffers] was OOM-killed under the 2.5 GiB container memory limit while loading one shard, so it cannot load the full model here.",
+  "This VM returns freed memory to its hypervisor (free page reporting), which makes loaders that copy into new memory slower. coldload measured that cost into the numbers above."
+ ],
+ "best": "safetensors"
+}

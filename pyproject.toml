@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vllm-network-storage-weight-loading-optimizer"
+version = "0.1.0"
+description = "Load vLLM model weights from network storage (EFS, NFS, S3) fastest, within your memory limit."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [{ name = "Ameerul Ali Shah Pattan" }]
+keywords = ["llm", "inference", "cold start", "model loading", "safetensors", "benchmark", "storage"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: System :: Benchmark",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24", "xxhash>=3", "torch>=2.1", "safetensors>=0.4"]
+
+[project.optional-dependencies]
+loaders = ["runai-model-streamer>=0.15", "fastsafetensors>=0.1", "tensorizer>=2.9"]
+report = ["matplotlib>=3.7"]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/AmeerulShah/vllm-network-storage-weight-loading-optimizer"
+Issues = "https://github.com/AmeerulShah/vllm-network-storage-weight-loading-optimizer/issues"
+
+[project.scripts]
+wload = "vllm_network_storage_weight_loading_optimizer.cli:main"
+vllm-network-storage-weight-loading-optimizer = "vllm_network_storage_weight_loading_optimizer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+
+[tool.setuptools.exclude-package-data]
+wload = ["bin/*"]

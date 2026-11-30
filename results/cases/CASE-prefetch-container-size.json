@@ -1,0 +1,38 @@
+{
+ "workload": "qwen3-30b-a3b-L3@1.2G",
+ "profile": "net:1ms:1500:64:256",
+ "runs": [
+  {
+   "limit_gib": 4.0,
+   "workers": 2,
+   "ok": true,
+   "seconds": 45.040656102000185,
+   "error": "",
+   "peak_gib": 4.0
+  },
+  {
+   "limit_gib": 4.0,
+   "workers": 2,
+   "ok": true,
+   "seconds": 73.67664310500004,
+   "error": "",
+   "peak_gib": 4.0
+  },
+  {
+   "limit_gib": 6.0,
+   "workers": 2,
+   "ok": true,
+   "seconds": 3.989621341999964,
+   "error": "",
+   "peak_gib": 5.02
+  },
+  {
+   "limit_gib": 6.0,
+   "workers": 2,
+   "ok": true,
+   "seconds": 4.144072611999945,
+   "error": "",
+   "peak_gib": 5.02
+  }
+ ]
+}

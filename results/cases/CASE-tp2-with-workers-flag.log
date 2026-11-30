@@ -1,0 +1,34 @@
+coldload doctor: /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G
+
+Checkpoint: 3.5 GiB in 4 files, 1,179 tensors (median 3.0 MiB), dtypes {'BF16': 1179}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 6.0 GiB, file system fuseblk, THP madvise, free page reporting off, first-touch 6.89 GB/s
+Workers: 2 processes load the checkpoint at once, as tensor-parallel ranks do; times are the slowest, memory the total.
+
+Measuring (cold cache, one shard):
+  measuring storage on model-00003-of-00004.safetensors (1.12 GiB, 378 tensors)
+  safetensors                          0.23 GB/s (17% of storage), extra RAM 0.00x
+  safetensors-prefetch                 0.75 GB/s (55% of storage), extra RAM 0.45x
+  runai-streamer                       0.70 GB/s (51% of storage), extra RAM 2.01x
+  fastsafetensors                      0.61 GB/s (45% of storage), extra RAM 2.03x
+  runai-streamer[memory_limit=768MiB]  0.70 GB/s (52% of storage), extra RAM 1.59 GiB (bounded)
+
+Recommendation:
+  - Use safetensors-prefetch. It is 0.75 GB/s here; the exact settings are below.
+  - Expected weight-load time for the full 3.5 GiB checkpoint: about 5 s at 0.75 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - The loader is the bottleneck: the best one reaches 55% of the 1.36 GB/s this storage delivered.
+  - Slowest here: safetensors (0.23 GB/s), 3.3x slower than safetensors-prefetch.
+  - Memory: runai-streamer (8.2 GiB), fastsafetensors (8.3 GiB) would need more than 90% of the 6.0 GiB container memory limit for this model and risk an OOM kill mid-load.
+  - Host RAM to load the full model on all 2 workers: safetensors 1.2 GiB, runai-streamer[memory_limit=768MiB] 2.8 GiB, safetensors-prefetch 4.7 GiB incl. page cache, runai-streamer 8.2 GiB, fastsafetensors 8.3 GiB (your container memory limit: 6.0 GiB).
+  - The checkpoint is on a FUSE mount (readahead 256 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight.
+
+Run this:
+  vllm serve /home/claude/coldload-mnt/qwen3-30b-a3b-L3@1.2G --load-format safetensors --safetensors-load-strategy prefetch
+  # Container memory for loading: at least 6Gi (Kubernetes resources.limits.memory), enough page cache to hold the checkpoint; with less, prefetch still loads but slower. This covers loading only; leave room for your server's own needs on top.
+
+Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it.
+(doctor took 53 s)
+
+user {"loader": "runai-streamer", "opts": {}, "ok": false, "runs": [{"ok": false, "seconds": null, "error": "OOM-killed (1 of 2 workers): ", "peak_gib": 5.6}], "median_s": null}
+doctor {"loader": "safetensors-prefetch", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 4.3946595359998355, "error": "", "peak_gib": 5.03}, {"ok": true, "seconds": 4.44301323500008, "error": "", "peak_gib": 5.03}], "median_s": 4.418836385499958}
+vllm_default {"loader": "safetensors", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 16.111282125999878, "error": "", "peak_gib": 4.53}, {"ok": true, "seconds": 16.335251671999913, "error": "", "peak_gib": 4.53}], "median_s": 16.223266898999896}
+{"user_ok": false, "doctor_ok": true, "speedup_vs_user": null, "speedup_vs_vllm_default": 3.6713889095860597}

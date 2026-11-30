@@ -1,0 +1,44 @@
+=== local: doctor
+=== local: full-model benchmark
+[local] qwen3-30b-a3b-L3@1.2G runai-streamer rep0: 1.00s 3.72 GB/s anon 4.05 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G safetensors rep0: 1.50s 2.50 GB/s anon 0.30 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep0: 0.96s 3.91 GB/s anon 0.57 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G fastsafetensors rep0: 1.40s 2.66 GB/s anon 4.06 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G safetensors rep1: 1.32s 2.84 GB/s anon 0.30 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep1: 0.96s 3.89 GB/s anon 0.57 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G fastsafetensors rep1: 1.64s 2.28 GB/s anon 4.06 GB verify=True
+[local] qwen3-30b-a3b-L3@1.2G runai-streamer rep1: 1.00s 3.75 GB/s anon 4.05 GB verify=True
+{"profile": "local", "doctor_pick": "runai-streamer", "doctor_loader": "runai-streamer", "true_best": "safetensors-prefetch", "pick_seconds_full": 1.0014437769999631, "best_seconds_full": 0.9590206845000466, "ratio": 1.044235847240388, "full_medians": {"safetensors": 1.4063034049999033, "safetensors-prefetch": 0.9590206845000466, "runai-streamer": 1.0014437769999631, "fastsafetensors": 1.5209195159999354}, "doctor_shard_gbps": {"safetensors": 2.463, "safetensors-prefetch": 3.409, "runai-streamer": 3.555, "fastsafetensors": 2.432}}
+=== nfs-dc: doctor
+=== nfs-dc: full-model benchmark
+[nfs-dc] qwen3-30b-a3b-L3@1.2G runai-streamer rep0: 6.30s 0.59 GB/s anon 4.05 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G safetensors rep0: 6.96s 0.54 GB/s anon 0.31 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep0: 6.41s 0.58 GB/s anon 0.57 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G fastsafetensors rep0: 6.35s 0.59 GB/s anon 4.06 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G safetensors rep1: 6.85s 0.55 GB/s anon 0.30 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep1: 6.42s 0.58 GB/s anon 0.57 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G fastsafetensors rep1: 6.35s 0.59 GB/s anon 4.06 GB verify=True
+[nfs-dc] qwen3-30b-a3b-L3@1.2G runai-streamer rep1: 6.30s 0.59 GB/s anon 4.05 GB verify=True
+{"profile": "nfs-dc", "doctor_pick": "runai-streamer", "doctor_loader": "runai-streamer", "true_best": "runai-streamer", "pick_seconds_full": 6.300202356499881, "best_seconds_full": 6.300202356499881, "ratio": 1.0, "full_medians": {"safetensors": 6.903258990999916, "safetensors-prefetch": 6.417771099999868, "runai-streamer": 6.300202356499881, "fastsafetensors": 6.347746014499762}, "doctor_shard_gbps": {"safetensors": 0.542, "safetensors-prefetch": 0.578, "runai-streamer": 0.587, "fastsafetensors": 0.583}}
+=== net:20ms:500:64:1024: doctor
+=== net:20ms:500:64:1024: full-model benchmark
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G runai-streamer rep0: 7.68s 0.49 GB/s anon 4.05 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G safetensors rep0: 49.80s 0.08 GB/s anon 0.31 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep0: 7.78s 0.48 GB/s anon 0.57 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G fastsafetensors rep0: 10.37s 0.36 GB/s anon 4.06 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G safetensors rep1: 49.86s 0.07 GB/s anon 0.31 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep1: 7.72s 0.48 GB/s anon 0.57 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G fastsafetensors rep1: 10.42s 0.36 GB/s anon 4.06 GB verify=True
+[net:20ms:500:64:1024] qwen3-30b-a3b-L3@1.2G runai-streamer rep1: 7.66s 0.49 GB/s anon 4.05 GB verify=True
+{"profile": "net:20ms:500:64:1024", "doctor_pick": "safetensors-prefetch", "doctor_loader": "safetensors-prefetch", "true_best": "runai-streamer", "pick_seconds_full": 7.747330495999904, "best_seconds_full": 7.665324672499992, "ratio": 1.010698284417634, "full_medians": {"safetensors": 49.82706373399992, "safetensors-prefetch": 7.747330495999904, "runai-streamer": 7.665324672499992, "fastsafetensors": 10.395153897}, "doctor_shard_gbps": {"safetensors": 0.071, "safetensors-prefetch": 0.481, "runai-streamer": 0.466, "fastsafetensors": 0.361}}
+=== objfuse: doctor
+=== objfuse: full-model benchmark
+[objfuse] qwen3-30b-a3b-L3@1.2G runai-streamer rep0: 8.21s 0.46 GB/s anon 4.05 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G safetensors rep0: 202.05s 0.02 GB/s anon 0.31 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep0: 23.84s 0.16 GB/s anon 0.57 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G fastsafetensors rep0: 46.54s 0.08 GB/s anon 4.06 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G safetensors rep1: 201.95s 0.02 GB/s anon 0.31 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G safetensors-prefetch rep1: 23.86s 0.16 GB/s anon 0.57 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G fastsafetensors rep1: 46.54s 0.08 GB/s anon 4.06 GB verify=True
+[objfuse] qwen3-30b-a3b-L3@1.2G runai-streamer rep1: 8.27s 0.45 GB/s anon 4.05 GB verify=True
+{"profile": "objfuse", "doctor_pick": "runai-streamer[concurrency=64]", "doctor_loader": "runai-streamer", "true_best": "runai-streamer", "pick_seconds_full": 8.242939701000068, "best_seconds_full": 8.242939701000068, "ratio": 1.0, "full_medians": {"safetensors": 201.99916326149992, "safetensors-prefetch": 23.851195852499814, "runai-streamer": 8.242939701000068, "fastsafetensors": 46.54160145600008}, "doctor_shard_gbps": {"safetensors": 0.018, "safetensors-prefetch": 0.156, "runai-streamer": 0.383, "fastsafetensors": 0.08, "runai-streamer[concurrency=32]": 0.382, "runai-streamer[concurrency=64]": 0.384}}

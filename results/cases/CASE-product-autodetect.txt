@@ -1,0 +1,30 @@
+== older vLLM installed (no prefetch strategy, no fastsafetensors), 2 GPUs visible
+coldload doctor: /home/claude/cl-data/qwen3-0.6b
+
+Checkpoint: 1.1 GiB in 1 files, 310 tensors (median 2.0 MiB), dtypes {'BF16': 310}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 5.8 GiB, file system ext2/ext3, THP madvise, free page reporting on, first-touch 7.06 GB/s
+vLLM ? installed: recommending only load options it supports.
+Workers: 2 processes load the checkpoint at once (one per visible GPU; override with --workers), as tensor-parallel ranks do; times are the slowest, memory the total.
+
+Measuring (cold cache, one shard):
+  measuring storage on model.safetensors (1.11 GiB, 310 tensors)
+  safetensors                          2.26 GB/s (87% of storage), extra RAM 0.00x
+  runai-streamer                       1.80 GB/s (69% of storage), extra RAM 2.01x
+  runai-streamer[no_register_buffers]  1.70 GB/s (65% of storage), extra RAM 2.01x
+
+Recommendation:
+  - Use safetensors. It is 2.26 GB/s here; the exact settings are below.
+  - Expected weight-load time for the full 1.1 GiB checkpoint: about 1 s at 2.26 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - Storage is the bottleneck: the best loader reaches 87% of what this storage delivered (2.61 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.
+  - Slowest here: runai-streamer[no_register_buffers] (1.70 GB/s), 1.3x slower than safetensors.
+  - Host RAM to load the full model on all 2 workers: safetensors 1.2 GiB, runai-streamer[no_register_buffers] 3.4 GiB, runai-streamer 3.4 GiB (your container memory limit: 5.8 GiB).
+  - This VM returns freed memory to its hypervisor (free page reporting), which makes loaders that copy into new memory slower. coldload measured that cost into the numbers above. For Run:ai Model Streamer, RUNAI_STREAMER_FS_NO_REGISTER_BUFFERS=1 was tested and is included above.
+
+Run this:
+  vllm serve /home/claude/cl-data/qwen3-0.6b --load-format safetensors
+  # Kubernetes container spec:
+  #   args: ["--load-format", "safetensors"]
+  #   resources.limits.memory: at least 2Gi for loading, plus your server's own needs
+
+Covers the weight-loading stage, storage to host memory, where slow network or object storage and container OOM kills happen.
+(doctor took 15 s)

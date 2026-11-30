@@ -1,0 +1,131 @@
+{
+ "checkpoint": {
+  "files": 4,
+  "bytes": 3738867144,
+  "tensors": 1179,
+  "median_tensor_bytes": 3145728,
+  "share_under_1mib": 0.01272264631043257,
+  "dtypes": {
+   "BF16": 1179
+  },
+  "shards": [
+   {
+    "file": "model-00001-of-00004.safetensors",
+    "bytes": 1198572960,
+    "tensors": 382
+   },
+   {
+    "file": "model-00002-of-00004.safetensors",
+    "bytes": 1199101296,
+    "tensors": 378
+   },
+   {
+    "file": "model-00003-of-00004.safetensors",
+    "bytes": 1199101304,
+    "tensors": 378
+   },
+   {
+    "file": "model-00004-of-00004.safetensors",
+    "bytes": 142091584,
+    "tensors": 41
+   }
+  ]
+ },
+ "host": {
+  "first_touch_gbps": 7.55,
+  "thp": "always [madvise] never",
+  "free_page_reporting_order": "11",
+  "host_id": "e5e61fb5",
+  "kernel": "6.18.44-fc-v726",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 2,
+  "mem_bytes": 8413835264,
+  "python": "3.13.18",
+  "data_device": "/dev/vda",
+  "data_fstype": "ext4",
+  "versions": {
+   "safetensors": "0.8.0",
+   "safetensors-prefetch": "0.8.0",
+   "safetensors-bytes": "0.8.0",
+   "runai-streamer": "0.17.3",
+   "fastsafetensors": "0.5.0",
+   "tensorizer": "2.12.1",
+   "torch-bin": "2.15.0",
+   "torch-bin-mmap": "2.15.0",
+   "reference-pread": "2.15.0"
+  },
+  "torch": "2.15.0",
+  "fpr_active": false,
+  "fs": "ext2/ext3",
+  "read_ahead_kb": "128",
+  "container_limit": 6266351616,
+  "mem_available": 7534391296
+ },
+ "measurement": {
+  "shard": {
+   "file": "model-00003-of-00004.safetensors",
+   "bytes": 1199101304,
+   "tensors": 378
+  },
+  "ceiling": {
+   "gbps": 3.3589999306410845,
+   "threads": 8,
+   "block": 16777216,
+   "mode": "buffered",
+   "bytes": 1199101304
+  },
+  "trials": {
+   "safetensors": {
+    "loader": "safetensors",
+    "opts": {},
+    "seconds": 0.48676047449998805,
+    "gbps": 2.463431948191244,
+    "efficiency": 0.7333825540511648,
+    "anon_multiple": 0.0004953042733076705,
+    "cache_ok": true
+   },
+   "safetensors-prefetch": {
+    "loader": "safetensors-prefetch",
+    "opts": {},
+    "seconds": 0.3517886230000613,
+    "gbps": 3.4085846602258965,
+    "efficiency": 1.014761753679271,
+    "anon_multiple": 0.22441553445262535,
+    "cache_ok": true
+   },
+   "runai-streamer": {
+    "loader": "runai-streamer",
+    "opts": {},
+    "seconds": 0.3372742814999583,
+    "gbps": 3.555270501703369,
+    "efficiency": 1.0584312518949128,
+    "anon_multiple": 1.0038963647061467,
+    "cache_ok": true
+   },
+   "fastsafetensors": {
+    "loader": "fastsafetensors",
+    "opts": {},
+    "seconds": 0.49309499049991246,
+    "gbps": 2.4317856135271625,
+    "efficiency": 0.7239611978982811,
+    "anon_multiple": 1.0149279864347476,
+    "cache_ok": true
+   }
+  }
+ },
+ "advice": [
+  "Use runai-streamer. It is 3.56 GB/s here; the exact settings are below.",
+  "Expected weight-load time for the full 3.5 GiB checkpoint: about 1 s at 3.56 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).",
+  "Storage is the bottleneck: the best loader reaches 106% of what this storage delivered (3.36 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.",
+  "Slowest here: fastsafetensors (2.43 GB/s), 1.5x slower than runai-streamer.",
+  "Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 1.4 GiB, runai-streamer 4.1 GiB, fastsafetensors 4.1 GiB (your container memory limit: 5.8 GiB).",
+  "Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%."
+ ],
+ "best": "runai-streamer",
+ "fix": [
+  "vllm serve /home/claude/cl-data/qwen3-30b-a3b-L3@1.2G --load-format runai_streamer",
+  "# Container memory for loading: at least 5Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.",
+  "# Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM."
+ ],
+ "scope": "Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it."
+}

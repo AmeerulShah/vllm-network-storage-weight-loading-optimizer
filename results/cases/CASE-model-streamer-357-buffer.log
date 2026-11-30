@@ -1,0 +1,38 @@
+coldload doctor: /home/claude/coldload-mnt/llama3.1-70b-L4@2.2G
+
+Checkpoint: 6.4 GiB in 4 files, 36 tensors (median 128.0 MiB), dtypes {'BF16': 36}
+Host: 2 CPUs, 7.8 GiB RAM, container limit 4.0 GiB, file system fuseblk, THP madvise, free page reporting off, first-touch 7.33 GB/s
+
+Measuring (cold cache, one shard):
+  measuring storage on model-00003-of-00004.safetensors (2.05 GiB, 12 tensors)
+  safetensors                          0.26 GB/s (52% of storage), extra RAM 0.00x
+  safetensors-prefetch                 0.49 GB/s (98% of storage), extra RAM 0.12x
+  runai-streamer                       0.48 GB/s (97% of storage), extra RAM 1.00x
+  fastsafetensors                      0.37 GB/s (74% of storage), extra RAM 1.01x
+  runai-streamer[memory_limit=1024MiB] 0.48 GB/s (96% of storage), extra RAM 1.24 GiB (bounded)
+
+Recommendation:
+  - Use runai-streamer[memory_limit=1024MiB]. It is 0.48 GB/s here; the exact settings are below.
+  - Run:ai's default buffer (up to 40 GB) would hold the whole 6.4 GiB checkpoint in RAM (7.0 GiB), over this limit. Capping it with RUNAI_STREAMER_MEMORY_LIMIT=1073741824 keeps it under 1.8 GiB at any model size and keeps its speed.
+  - Expected weight-load time for the full 6.4 GiB checkpoint: about 14 s at 0.48 GB/s. If your server takes much longer than that to become ready, the extra time is not storage or the loader: look at torch.compile, CUDA graph capture, or GPU-side weight processing (vLLM logs each stage).
+  - Storage is the bottleneck: the best loader reaches 96% of what this storage delivered (0.50 GB/s). A different loader will not help much; a faster tier (local NVMe cache, more bandwidth) will.
+  - Slowest here: safetensors (0.26 GB/s), 1.9x slower than runai-streamer[memory_limit=1024MiB].
+  - Prefetch was not recommended: the full checkpoint (6.4 GiB) does not fit in 90% of the page cache available here (3.4 GiB), so prefetched data would be evicted before it is read (vLLM applies the same rule).
+  - Memory: runai-streamer (7.0 GiB), fastsafetensors (7.0 GiB) would need more than 90% of the 4.0 GiB container memory limit for this model and risk an OOM kill mid-load.
+  - Host RAM to load the full model: safetensors 0.6 GiB, safetensors-prefetch 1.4 GiB, runai-streamer[memory_limit=1024MiB] 1.8 GiB, runai-streamer 7.0 GiB, fastsafetensors 7.0 GiB (your container memory limit: 4.0 GiB).
+  - Transparent huge pages are in 'madvise' mode; the chosen loader copies into new memory, and on the reference host setting THP to 'always' cut its page faults ~200x and load time up to 24%.
+  - The checkpoint is on a FUSE mount (readahead 1024 KiB). On object-store FUSE mounts, mmap-based loading is latency-bound; parallel loaders keep many requests in flight.
+
+Run this:
+  export RUNAI_STREAMER_MEMORY_LIMIT=1073741824
+  vllm serve /home/claude/coldload-mnt/llama3.1-70b-L4@2.2G --load-format runai_streamer
+  # Container memory for loading: at least 3Gi (Kubernetes resources.limits.memory). This covers loading only; leave room for your server's own needs on top.
+  # Avoid --safetensors-load-strategy eager in tight containers: it reads whole files into RAM.
+
+Scope: these numbers cover storage to host memory, the stage where slow network or object storage and container OOM kills happen. GPU copy and engine setup come after it.
+(doctor took 124 s)
+
+user {"loader": "runai-streamer", "opts": {}, "ok": false, "runs": [{"ok": false, "seconds": null, "error": "OOM-killed: ", "peak_gib": 4.0}], "median_s": null}
+doctor {"loader": "runai-streamer", "opts": {"stream": true, "memory_limit": 1073741824}, "ok": true, "runs": [{"ok": true, "seconds": 14.594737233999922, "error": "", "peak_gib": 1.77}, {"ok": true, "seconds": 14.570144817000028, "error": "", "peak_gib": 1.76}], "median_s": 14.582441025499975}
+vllm_default {"loader": "safetensors", "opts": {}, "ok": true, "runs": [{"ok": true, "seconds": 27.643453731000022, "error": "", "peak_gib": 4.0}, {"ok": true, "seconds": 27.613247589000025, "error": "", "peak_gib": 4.0}], "median_s": 27.628350660000024}
+{"user_ok": false, "doctor_ok": true, "speedup_vs_user": null, "speedup_vs_vllm_default": 1.8946314003044464}
