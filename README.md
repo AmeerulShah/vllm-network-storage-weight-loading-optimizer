@@ -2,6 +2,8 @@
 
 <p align="center"><img src="docs/poster.png" alt="vllm-network-storage-weight-loading-optimizer" width="720"></p>
 
+<p align="center"><a href="https://doi.org/10.5281/zenodo.24674560"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24674560.svg" alt="DOI"></a></p>
+
 **Load vLLM model weights from network storage (EFS, NFS, S3) fastest, within your memory limit.**
 
 **Built for teams serving LLMs with vLLM in containers, with weights on network or object storage** (EFS, NFS, Lustre, gcsfuse, Mountpoint for S3). Two problems keep hitting them:

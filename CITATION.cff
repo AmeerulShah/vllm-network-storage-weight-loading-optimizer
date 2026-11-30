@@ -6,8 +6,9 @@ authors:
   - family-names: "Pattan"
     given-names: "Ameerul Ali Shah"
 version: 0.1.0
-date-released: 2026-11-22
+date-released: 2026-11-30
 license: Apache-2.0
+doi: 10.5281/zenodo.24674560
 repository-code: "https://github.com/AmeerulShah/vllm-network-storage-weight-loading-optimizer"
 keywords:
   - large language models
